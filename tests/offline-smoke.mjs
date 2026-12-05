@@ -69,7 +69,9 @@ try {
     for (const [language, inputs] of [['Chinese', chinese], ['pinyin', [pinyin]], ['English', [english]]]) {
       const mission = getMission(id);
       const session = { currentState: mission.states[0].code, slotsFilledMap: {}, turns: [], hintLevel: 0 };
-      const headers = {'Content-Type': 'application/json', 'x-real-ip': `127.42.0.${++caseId}`};
+      // One client per conversation. Use x-forwarded-for: the per-minute limiter (rate-limit.ts clientIp)
+      // ignores x-real-ip, so x-real-ip put every conversation in one "unknown" bucket and the 11th debrief got 429.
+      const headers = {'Content-Type': 'application/json', 'x-forwarded-for': `127.42.0.${++caseId}`};
       let response;
       for (const [index, userInput] of inputs.entries()) {
         const http = await fetch(`${base}/api/chat`, {signal:AbortSignal.timeout(5000), method:'POST', headers, body:JSON.stringify({missionId:id, userInput, session})});
@@ -105,7 +107,7 @@ try {
       slotsFilledMap: { payment_request: 'true' }, hintUsageCount: evidence.hintUsed,
     };
     const http = await fetch(`${base}/api/debrief`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-real-ip': 'evidence-fixture' },
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': 'evidence-fixture' },
       body: JSON.stringify({ missionId: 'm3', session }), signal: AbortSignal.timeout(5000),
     });
     assert.equal(http.status, 200);
