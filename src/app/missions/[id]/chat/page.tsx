@@ -427,7 +427,10 @@ export default function ChatPage() {
                   ref={inputRef}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && handleSend()}
+                  onKeyDown={(e) => {
+                    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                    if (e.key === "Enter") handleSend();
+                  }}
                   placeholder="Type in Chinese, pinyin, or English..."
                   className="flex-1 px-4 py-3 border border-slate-200 rounded-xl text-base focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 bg-slate-50"
                   autoFocus
